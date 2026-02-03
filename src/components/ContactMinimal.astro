@@ -1,0 +1,153 @@
+---
+import { profile } from "../data/profile";
+---
+
+<section id="contact" class="contact-section bg-primary relative" data-section="contact">
+  <div class="contact-inner">
+    <h2 class="contact-title">Contacto</h2>
+
+    <!-- Redes sociales en horizontal -->
+    <div class="contact-links">
+      {profile.links.map((link, index) => (
+        <a
+          href={link.href}
+          class="contact-link flex items-center gap-4 px-6 py-4 bg-secondary rounded-lg"
+          style={`animation-delay: ${index * 0.1}s;`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <div class="w-10 h-10 flex items-center justify-center bg-tertiary rounded-md text-accent-primary">
+            {link.icon === "github" && (
+              <svg viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6">
+                <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path>
+              </svg>
+            )}
+            {link.icon === "linkedin" && (
+              <svg viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6">
+                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.475-2.236-1.986-2.236-1.081 0-1.722.731-2.004 1.438-.103.249-.129.597-.129.946v5.421h-3.554s.047-8.794 0-9.722h3.554v1.381c.43-.664 1.195-1.609 2.905-1.609 2.121 0 3.71 1.386 3.71 4.365v5.585zM5.337 9.433c-1.144 0-1.915-.758-1.915-1.708 0-.951.77-1.708 1.954-1.708 1.184 0 1.915.757 1.915 1.708 0 .95-.731 1.708-1.954 1.708zm1.575 11.019H3.762V9.731h3.15v10.721zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"></path>
+              </svg>
+            )}
+            {link.icon === "email" && (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6">
+                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+            )}
+          </div>
+          <div class="flex flex-col">
+            <h3 class="font-bold text-text-primary">{link.label}</h3>
+            <span class="text-xs text-accent-primary font-semibold">Abrir →</span>
+          </div>
+        </a>
+      ))}
+    </div>
+
+    <!-- Divider -->
+    <div class="contact-divider my-8"></div>
+
+    <!-- Footer -->
+    <div class="text-center">
+      <p class="contact-footer-text text-text-secondary text-base mb-2">Disponible para nuevos proyectos y colaboraciones</p>
+      <p class="contact-footer-response font-semibold text-sm">Respondo en menos de 24 horas</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .contact-section {
+    margin-left: 240px;
+    min-height: 100vh;
+    padding: 4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .contact-inner {
+    max-width: 800px;
+    margin: 0 auto;
+    width: 100%;
+    text-align: center;
+  }
+
+  .contact-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 3rem;
+    position: relative;
+    display: inline-block;
+  }
+
+  .contact-title::after {
+    content: '';
+    position: absolute;
+    bottom: -1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--accent-primary), transparent);
+    border-radius: 2px;
+  }
+
+  .contact-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+    justify-content: center;
+  }
+
+  .contact-link {
+    border: 1px solid rgb(0 245 255 / 0.3);
+    animation: fadeInUp 0.6s ease-out forwards;
+    opacity: 0;
+    transition: all 0.3s ease;
+  }
+
+  .contact-link:hover {
+    border-color: rgb(0 245 255);
+    box-shadow: 0 0 20px rgba(0, 245, 255, 0.2);
+    transform: translateY(-2px);
+  }
+
+  .contact-divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgb(0 245 255), transparent);
+  }
+
+  .contact-footer-text {
+    animation: fadeInUp 0.6s ease-out 0.5s both;
+  }
+
+  .contact-footer-response {
+    color: rgb(0 255 65);
+    animation: fadeInUp 0.6s ease-out 0.6s both;
+  }
+
+  @media (max-width: 1024px) {
+    .contact-section {
+      margin-left: 200px;
+      padding: 2rem 1rem;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .contact-section {
+      margin-left: 0;
+      padding: 1rem;
+    }
+  }
+</style>

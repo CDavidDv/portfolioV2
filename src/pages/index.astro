@@ -1,11 +1,42 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+import Layout from "../layouts/Layout.astro";
+import Sidebar from "../components/Sidebar.astro";
+import MinimalistHero from "../components/MinimalistHero.astro";
+import AboutMinimal from "../components/AboutMinimal.astro";
+import SkillsMinimal from "../components/SkillsMinimal.astro";
+import TimelineProject from "../components/TimelineProject.astro";
+import ContactMinimal from "../components/ContactMinimal.astro";
+import ChatbotWidget from "../components/ChatbotWidget.astro";
+import ImageGenerator from "../components/ImageGenerator.astro";
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import { profile, skills, projects } from "../data/profile";
 ---
 
-<Layout>
-	<Welcome />
+<Layout title={`${profile.name} | Portafolio`} description={profile.bio}>
+  <main class="main-content">
+    <Sidebar />
+
+    <div class="content-wrapper">
+      <MinimalistHero />
+      <AboutMinimal />
+      <SkillsMinimal groups={skills} />
+      <TimelineProject projects={projects} />
+      <ContactMinimal />
+    </div>
+
+    <!-- <ChatbotWidget /> -->
+  </main>
 </Layout>
+
+<style>
+  .main-content {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  .content-wrapper {
+    flex: 1;
+    width: 100%;
+  }
+
+</style>

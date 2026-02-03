@@ -1,0 +1,128 @@
+---
+const currentYear = new Date().getFullYear();
+---
+<footer class="relative mt-20 overflow-hidden">
+  <!-- Línea neón superior -->
+  <div class="absolute top-0 left-0 right-0 h-px cyber-gradient"></div>
+
+  <!-- Fondo decorativo -->
+  <div class="absolute inset-0 pointer-events-none">
+    <div class="absolute top-0 left-1/4 w-48 h-48 bg-cyan-400/5 rounded-full blur-3xl"></div>
+    <div class="absolute top-0 right-1/4 w-40 h-40 bg-purple-400/5 rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- Patrón de circuitos de fondo -->
+  <div class="absolute inset-0 circuit-lines opacity-5"></div>
+
+  <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <!-- Contenido principal del footer -->
+    <div class="grid md:grid-cols-3 gap-8 mb-8">
+      <!-- Columna 1: Logo y descripción -->
+      <div class="space-y-4">
+        <div class="flex items-center gap-2">
+          <div class="w-10 h-10 bg-cyan-400 rounded-lg flex items-center justify-center neon-glow">
+            <span class="text-gray-900 font-bold text-lg">C</span>
+          </div>
+          <span class="text-xl font-bold cyber-title">Carlo.dev</span>
+        </div>
+        <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+          Desarrollador Fullstack apasionado por crear experiencias web únicas y futuristas.
+        </p>
+        <!-- Decoración -->
+        <div class="flex gap-2">
+          <div class="w-2 h-2 bg-cyan-400 rounded-full neon-glow animate-pulse"></div>
+          <div class="w-2 h-2 bg-purple-400 rounded-full neon-glow animate-pulse" style="animation-delay: 0.3s;"></div>
+          <div class="w-2 h-2 bg-pink-400 rounded-full neon-glow animate-pulse" style="animation-delay: 0.6s;"></div>
+        </div>
+      </div>
+
+      <!-- Columna 2: Links rápidos -->
+      <div class="space-y-4">
+        <h3 class="font-bold text-sm uppercase tracking-wider cyber-title">Navegación</h3>
+        <ul class="space-y-2">
+          <li>
+            <a href="#sobre-mi" class="text-sm text-gray-600 dark:text-gray-400 hover:text-cyan-400 dark:hover:text-cyan-300 transition-colors duration-200 flex items-center gap-2 group">
+              <div class="w-1 h-1 bg-cyan-400 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"></div>
+              Sobre mí
+            </a>
+          </li>
+          <li>
+            <a href="#habilidades" class="text-sm text-gray-600 dark:text-gray-400 hover:text-cyan-400 dark:hover:text-cyan-300 transition-colors duration-200 flex items-center gap-2 group">
+              <div class="w-1 h-1 bg-cyan-400 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"></div>
+              Habilidades
+            </a>
+          </li>
+          <li>
+            <a href="#proyectos" class="text-sm text-gray-600 dark:text-gray-400 hover:text-cyan-400 dark:hover:text-cyan-300 transition-colors duration-200 flex items-center gap-2 group">
+              <div class="w-1 h-1 bg-cyan-400 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"></div>
+              Proyectos
+            </a>
+          </li>
+          <li>
+            <a href="#contacto" class="text-sm text-gray-600 dark:text-gray-400 hover:text-cyan-400 dark:hover:text-cyan-300 transition-colors duration-200 flex items-center gap-2 group">
+              <div class="w-1 h-1 bg-cyan-400 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"></div>
+              Contacto
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Columna 3: Tecnologías -->
+      <div class="space-y-4">
+        <h3 class="font-bold text-sm uppercase tracking-wider cyber-title">Construido con</h3>
+        <div class="flex flex-wrap gap-2">
+          <span class="px-3 py-1 rounded-lg text-xs font-medium bg-gradient-to-br from-cyan-500/10 to-purple-500/10 border border-cyan-400/30 text-gray-700 dark:text-gray-200">
+            Astro
+          </span>
+          <span class="px-3 py-1 rounded-lg text-xs font-medium bg-gradient-to-br from-cyan-500/10 to-purple-500/10 border border-cyan-400/30 text-gray-700 dark:text-gray-200">
+            Tailwind CSS
+          </span>
+          <span class="px-3 py-1 rounded-lg text-xs font-medium bg-gradient-to-br from-cyan-500/10 to-purple-500/10 border border-cyan-400/30 text-gray-700 dark:text-gray-200">
+            TypeScript
+          </span>
+        </div>
+
+        <!-- Botón volver arriba -->
+        <button
+          onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+          class="mt-4 group flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-cyan-500/20 to-purple-500/20 border border-cyan-400/30 hover:border-cyan-400 transition-all duration-300 hover:neon-glow text-sm font-medium text-gray-700 dark:text-gray-200"
+          aria-label="Volver arriba"
+        >
+          <svg class="w-4 h-4 transform group-hover:-translate-y-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+          </svg>
+          Volver arriba
+        </button>
+      </div>
+    </div>
+
+    <!-- Línea separadora con gradiente -->
+    <div class="h-px w-full bg-gradient-to-r from-transparent via-cyan-400/30 to-transparent mb-6"></div>
+
+    <!-- Copyright y créditos -->
+    <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
+        <svg class="w-4 h-4 text-cyan-400" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM4.332 8.027a6.012 6.012 0 011.912-2.706C6.512 5.73 6.974 6 7.5 6A1.5 1.5 0 019 7.5V8a2 2 0 004 0 2 2 0 011.523-1.943A5.977 5.977 0 0116 10c0 .34-.028.675-.083 1H15a2 2 0 00-2 2v2.197A5.973 5.973 0 0110 16v-2a2 2 0 00-2-2 2 2 0 01-2-2 2 2 0 00-1.668-1.973z" clip-rule="evenodd"></path>
+        </svg>
+        <span>© {currentYear} Carlo. Todos los derechos reservados.</span>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
+        <span>Hecho con</span>
+        <svg class="w-4 h-4 text-pink-400 animate-pulse" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"></path>
+        </svg>
+        <span>y mucho</span>
+        <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+        </svg>
+        <span class="font-mono">caffeine</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Partículas decorativas -->
+  <div class="absolute bottom-10 left-10 w-2 h-2 bg-cyan-400 rounded-full neon-glow opacity-40 animate-ping"></div>
+  <div class="absolute bottom-20 right-20 w-1 h-1 bg-purple-400 rounded-full neon-glow opacity-30 animate-ping" style="animation-delay: 1s;"></div>
+</footer>

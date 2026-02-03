@@ -1,0 +1,110 @@
+---
+import type { Stat } from "../data/profile";
+
+interface Props {
+  stats: Stat[];
+}
+
+const { stats } = Astro.props;
+
+const icons: Record<string, string> = {
+  folder: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />`,
+  calendar: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />`,
+  users: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />`,
+  code: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />`,
+};
+---
+
+<div class="stats-container grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
+  {stats.map((stat, index) => (
+    <div
+      class="stat-item glass-panel rounded-xl p-4 lg:p-6 text-center transform transition-all duration-300 hover:scale-105 hover:neon-glow"
+      style={`animation-delay: ${index * 0.1}s`}
+    >
+      <!-- Icono -->
+      <div class="flex justify-center mb-3">
+        <div class="w-10 h-10 lg:w-12 lg:h-12 rounded-full cyber-gradient flex items-center justify-center">
+          <svg
+            class="w-5 h-5 lg:w-6 lg:h-6 text-white dark:text-deep-space"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            set:html={icons[stat.icon] || icons.code}
+          />
+        </div>
+      </div>
+
+      <!-- Valor con contador animado -->
+      <div
+        class="stat-value text-3xl lg:text-4xl font-bold cyber-title mb-1"
+        data-value={stat.value}
+      >
+        {stat.value}
+      </div>
+
+      <!-- Label -->
+      <div class="text-sm lg:text-base text-gray-600 dark:text-gray-400 font-medium">
+        {stat.label}
+      </div>
+    </div>
+  ))}
+</div>
+
+<style>
+  .stat-item {
+    animation: fadeInUp 0.6s ease-out forwards;
+    opacity: 0;
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>
+
+<script>
+  // Animación de contador cuando entra en viewport
+  function animateCounters() {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const element = entry.target as HTMLElement;
+            const finalValue = element.dataset.value || "0";
+            const numericValue = parseInt(finalValue.replace(/\D/g, ""));
+            const suffix = finalValue.replace(/\d/g, "");
+
+            let current = 0;
+            const duration = 1500;
+            const increment = numericValue / (duration / 16);
+
+            const counter = setInterval(() => {
+              current += increment;
+              if (current >= numericValue) {
+                element.textContent = finalValue;
+                clearInterval(counter);
+              } else {
+                element.textContent = Math.floor(current) + suffix;
+              }
+            }, 16);
+
+            observer.unobserve(element);
+          }
+        });
+      },
+      { threshold: 0.5 }
+    );
+
+    document.querySelectorAll(".stat-value").forEach((el) => {
+      observer.observe(el);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", animateCounters);
+</script>

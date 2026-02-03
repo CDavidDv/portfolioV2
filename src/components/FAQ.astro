@@ -1,0 +1,127 @@
+---
+import type { FAQ } from "../data/profile";
+
+interface Props {
+  faqs: FAQ[];
+}
+
+const { faqs } = Astro.props;
+---
+
+<div class="max-w-3xl mx-auto space-y-4">
+  {faqs.map((faq, index) => (
+    <div
+      class="faq-item glass-panel rounded-xl overflow-hidden"
+      style={`animation-delay: ${index * 0.1}s`}
+    >
+      <button
+        class="faq-trigger w-full px-6 py-5 flex items-center justify-between text-left group"
+        aria-expanded={index === 0 ? "true" : "false"}
+        data-index={index}
+      >
+        <span class="text-lg font-semibold text-gray-800 dark:text-white pr-4 group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors">
+          {faq.question}
+        </span>
+        <span class="faq-icon flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center transition-all duration-300 group-hover:bg-cyan-100 dark:group-hover:bg-cyan-900/30">
+          <svg
+            class="w-5 h-5 text-gray-500 dark:text-gray-400 transform transition-transform duration-300 group-hover:text-cyan-600 dark:group-hover:text-cyan-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </span>
+      </button>
+      <div
+        class="faq-content overflow-hidden transition-all duration-300"
+        style={index === 0 ? "" : "max-height: 0;"}
+      >
+        <div class="px-6 pb-5">
+          <div class="h-px bg-gradient-to-r from-cyan-400/50 to-transparent mb-4"></div>
+          <p class="text-gray-600 dark:text-gray-400 leading-relaxed">
+            {faq.answer}
+          </p>
+        </div>
+      </div>
+    </div>
+  ))}
+</div>
+
+<style>
+  .faq-item {
+    animation: fadeInUp 0.5s ease-out forwards;
+    opacity: 0;
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(15px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .faq-trigger[aria-expanded="true"] .faq-icon svg {
+    transform: rotate(180deg);
+  }
+
+  .faq-trigger[aria-expanded="true"] .faq-icon {
+    background: linear-gradient(135deg, var(--cyber-cyan), var(--electric-blue));
+  }
+
+  .faq-trigger[aria-expanded="true"] .faq-icon svg {
+    color: white;
+  }
+
+  :not(.dark) .faq-trigger[aria-expanded="true"] .faq-icon {
+    background: linear-gradient(135deg, #0066cc, #8a2be2);
+  }
+</style>
+
+<script>
+  function initFAQ() {
+    const faqItems = document.querySelectorAll(".faq-item");
+
+    faqItems.forEach((item) => {
+      const trigger = item.querySelector(".faq-trigger") as HTMLButtonElement;
+      const content = item.querySelector(".faq-content") as HTMLElement;
+
+      if (!trigger || !content) return;
+
+      // Establecer altura inicial para la primera pregunta
+      if (trigger.getAttribute("aria-expanded") === "true") {
+        content.style.maxHeight = content.scrollHeight + "px";
+      }
+
+      trigger.addEventListener("click", () => {
+        const isExpanded = trigger.getAttribute("aria-expanded") === "true";
+
+        // Cerrar todos los demás
+        faqItems.forEach((otherItem) => {
+          const otherTrigger = otherItem.querySelector(".faq-trigger") as HTMLButtonElement;
+          const otherContent = otherItem.querySelector(".faq-content") as HTMLElement;
+
+          if (otherItem !== item && otherTrigger && otherContent) {
+            otherTrigger.setAttribute("aria-expanded", "false");
+            otherContent.style.maxHeight = "0";
+          }
+        });
+
+        // Toggle actual
+        if (isExpanded) {
+          trigger.setAttribute("aria-expanded", "false");
+          content.style.maxHeight = "0";
+        } else {
+          trigger.setAttribute("aria-expanded", "true");
+          content.style.maxHeight = content.scrollHeight + "px";
+        }
+      });
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", initFAQ);
+</script>

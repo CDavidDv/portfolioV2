@@ -1,0 +1,536 @@
+---
+---
+
+<section id="generator" class="image-generator" data-section="generator">
+  <div class="generator-content">
+    <h2 class="section-title">Generador de Imágenes con IA</h2>
+
+    <!-- Formulario -->
+    <div class="generator-form">
+      <div class="form-group">
+        <label for="image-prompt" class="form-label">Escribe tu descripción:</label>
+        <textarea
+          id="image-prompt"
+          class="form-textarea"
+          placeholder="Ej: Un desarrollador trabajando en una computadora futurista, con código en la pantalla..."
+          rows="4"
+        ></textarea>
+      </div>
+
+      <!-- Prompts sugeridos -->
+      <div class="suggested-prompts">
+        <p class="suggested-label">O elige uno de estos:</p>
+        <div class="prompt-buttons">
+          <button class="prompt-btn" data-prompt="Un desarrollador fullstack trabajando en código JavaScript con neon cyan y púrpura">
+            Desarrollador Web
+          </button>
+          <button class="prompt-btn" data-prompt="Una aplicación móvil futurista con interfaz de Flutter y colores neón">
+            App Móvil
+          </button>
+          <button class="prompt-btn" data-prompt="Un servidor de datos de alta tecnología con cables de fibra óptica y luces azul neón">
+            Base de Datos
+          </button>
+          <button class="prompt-btn" data-prompt="Una solución fullstack con frontend y backend conectados, estilo cyberpunk">
+            Sistema Completo
+          </button>
+        </div>
+      </div>
+
+      <!-- Botón generar -->
+      <button class="generate-btn" id="generate-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="generate-icon">
+          <circle cx="12" cy="12" r="1"></circle>
+          <path d="M12 1v6m0 6v6"></path>
+          <path d="M4.22 4.22l4.24 4.24m5.08 5.08l4.24 4.24"></path>
+          <path d="M1 12h6m6 0h6"></path>
+          <path d="M4.22 19.78l4.24-4.24m5.08-5.08l4.24-4.24"></path>
+        </svg>
+        Generar Imagen
+      </button>
+    </div>
+
+    <!-- Resultado -->
+    <div class="generator-result" id="generator-result" style="display: none;">
+      <!-- Loading state -->
+      <div class="loading-state" id="loading-state" style="display: none;">
+        <div class="spinner"></div>
+        <p>Generando tu imagen increíble...</p>
+      </div>
+
+      <!-- Imagen generada -->
+      <div class="generated-image-container" id="generated-image-container" style="display: none;">
+        <img id="generated-image" alt="Imagen generada" />
+        <div class="image-actions">
+          <button class="download-btn" id="download-btn" title="Descargar imagen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Descargar
+          </button>
+          <button class="retry-btn" id="retry-btn" title="Generar otra imagen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36M20.49 15a9 9 0 0 1-14.85 3.36"></path>
+            </svg>
+            Otra imagen
+          </button>
+        </div>
+      </div>
+
+      <!-- Error state -->
+      <div class="error-state" id="error-state" style="display: none;">
+        <p class="error-message" id="error-message"></p>
+        <button class="retry-btn" id="error-retry-btn">Intentar de nuevo</button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .image-generator {
+    margin-left: 240px;
+    min-height: 100vh;
+    padding: 4rem 2rem;
+    background: var(--bg-primary);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .generator-content {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .section-title {
+    font-size: 2.5rem;
+    color: var(--text-primary);
+    margin-bottom: 2rem;
+    position: relative;
+    display: inline-block;
+  }
+
+  .section-title::after {
+    content: '';
+    position: absolute;
+    bottom: -1rem;
+    left: 0;
+    width: 100px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent-primary), transparent);
+    border-radius: 2px;
+  }
+
+  .generator-intro {
+    margin: 3rem 0 2rem;
+  }
+
+  .generator-intro p {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    line-height: 1.8;
+    animation: fadeInUp 0.6s ease-out 0.2s backwards;
+  }
+
+  /* Formulario */
+  .generator-form {
+    margin: 2rem 0;
+    padding: 2rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-accent);
+    border-radius: 12px;
+    animation: fadeInUp 0.6s ease-out 0.3s backwards;
+  }
+
+  .form-group {
+    margin-bottom: 1.5rem;
+  }
+
+  .form-label {
+    display: block;
+    color: var(--text-primary);
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    font-size: 0.95rem;
+  }
+
+  .form-textarea {
+    width: 100%;
+    padding: 1rem;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    resize: vertical;
+    transition: all 0.3s ease;
+  }
+
+  .form-textarea:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 10px rgba(0, 245, 255, 0.2);
+  }
+
+  .form-textarea::placeholder {
+    color: var(--text-muted);
+  }
+
+  /* Prompts sugeridos */
+  .suggested-prompts {
+    margin-bottom: 1.5rem;
+  }
+
+  .suggested-label {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin-bottom: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  .prompt-buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .prompt-btn {
+    padding: 0.75rem 1rem;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    border-radius: 6px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 500;
+  }
+
+  .prompt-btn:hover {
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+    background: rgba(0, 245, 255, 0.05);
+  }
+
+  /* Botón generar */
+  .generate-btn {
+    width: 100%;
+    padding: 1rem;
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    color: var(--bg-primary);
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .generate-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 245, 255, 0.3);
+  }
+
+  .generate-btn:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  .generate-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .generate-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Resultado */
+  .generator-result {
+    margin-top: 2rem;
+    animation: fadeInUp 0.6s ease-out;
+  }
+
+  /* Loading state */
+  .loading-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 2rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-accent);
+    border-radius: 12px;
+  }
+
+  .spinner {
+    width: 50px;
+    height: 50px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent-primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 1rem;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .loading-state p {
+    color: var(--text-secondary);
+    font-size: 1rem;
+  }
+
+  /* Generated image container */
+  .generated-image-container {
+    position: relative;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-accent);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  #generated-image {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .image-actions {
+    display: flex;
+    gap: 1rem;
+    padding: 1.5rem;
+    background: var(--bg-tertiary);
+    border-top: 1px solid var(--border);
+  }
+
+  .download-btn,
+  .retry-btn {
+    flex: 1;
+    padding: 0.75rem 1.5rem;
+    border: 1px solid var(--border-accent);
+    background: transparent;
+    color: var(--accent-primary);
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+  }
+
+  .download-btn:hover,
+  .retry-btn:hover {
+    background: rgba(0, 245, 255, 0.1);
+    border-color: var(--accent-primary);
+  }
+
+  .download-btn svg,
+  .retry-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* Error state */
+  .error-state {
+    padding: 2rem;
+    background: var(--bg-secondary);
+    border: 1px solid rgba(255, 71, 87, 0.3);
+    border-radius: 12px;
+    text-align: center;
+  }
+
+  .error-message {
+    color: #ff4757;
+    margin-bottom: 1.5rem;
+  }
+
+  #error-retry-btn {
+    padding: 0.75rem 2rem;
+    background: var(--accent-primary);
+    color: var(--bg-primary);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+
+  #error-retry-btn:hover {
+    background: var(--accent-secondary);
+  }
+
+  /* Info */
+  .generator-info {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background: rgba(0, 245, 255, 0.05);
+    border: 1px solid var(--border-accent);
+    border-radius: 8px;
+  }
+
+  .info-text {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .image-generator {
+      margin-left: 200px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .image-generator {
+      margin-left: 0;
+      padding: 2rem 1rem;
+    }
+
+    .section-title {
+      font-size: 1.8rem;
+    }
+
+    .generator-form {
+      padding: 1.5rem;
+    }
+
+    .prompt-buttons {
+      grid-template-columns: 1fr;
+    }
+
+    .image-actions {
+      flex-direction: column;
+    }
+  }
+</style>
+
+<script>
+  const imagePrompt = document.getElementById('image-prompt') as HTMLTextAreaElement;
+  const generateBtn = document.getElementById('generate-btn') as HTMLButtonElement;
+  const generatorResult = document.getElementById('generator-result') as HTMLDivElement;
+  const loadingState = document.getElementById('loading-state') as HTMLDivElement;
+  const generatedImageContainer = document.getElementById('generated-image-container') as HTMLDivElement;
+  const generatedImage = document.getElementById('generated-image') as HTMLImageElement;
+  const errorState = document.getElementById('error-state') as HTMLDivElement;
+  const errorMessage = document.getElementById('error-message') as HTMLDivElement;
+  const downloadBtn = document.getElementById('download-btn') as HTMLButtonElement;
+  const retryBtn = document.getElementById('retry-btn') as HTMLButtonElement;
+  const errorRetryBtn = document.getElementById('error-retry-btn') as HTMLButtonElement;
+  const promptBtns = document.querySelectorAll('.prompt-btn');
+
+  // Suggested prompts
+  promptBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const prompt = btn.getAttribute('data-prompt');
+      if (prompt) {
+        imagePrompt.value = prompt;
+        imagePrompt.focus();
+      }
+    });
+  });
+
+  // Generate image
+  generateBtn.addEventListener('click', async () => {
+    const prompt = imagePrompt.value.trim();
+
+    if (!prompt) {
+      errorMessage.textContent = 'Por favor escribe o selecciona una descripción.';
+      showErrorState();
+      return;
+    }
+
+    await generateImage(prompt);
+  });
+
+  // Download image
+  downloadBtn?.addEventListener('click', () => {
+    if (generatedImage.src) {
+      const link = document.createElement('a');
+      link.href = generatedImage.src;
+      link.download = 'imagen-generada.png';
+      link.click();
+    }
+  });
+
+  // Retry generate
+  retryBtn?.addEventListener('click', async () => {
+    const prompt = imagePrompt.value.trim();
+    if (prompt) {
+      await generateImage(prompt);
+    }
+  });
+
+  errorRetryBtn?.addEventListener('click', async () => {
+    const prompt = imagePrompt.value.trim();
+    if (prompt) {
+      await generateImage(prompt);
+    }
+  });
+
+  async function generateImage(prompt: string) {
+    generateBtn.disabled = true;
+    generatorResult.style.display = 'block';
+    loadingState.style.display = 'flex';
+    generatedImageContainer.style.display = 'none';
+    errorState.style.display = 'none';
+
+    try {
+      const response = await fetch('/api/generate-image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt })
+      });
+
+      if (!response.ok) {
+        throw new Error('Error generando imagen');
+      }
+
+      const data = await response.json();
+
+      if (data.imageUrl) {
+        generatedImage.src = data.imageUrl;
+        loadingState.style.display = 'none';
+        generatedImageContainer.style.display = 'block';
+      } else {
+        throw new Error(data.error || 'No se pudo generar la imagen');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      errorMessage.textContent = error instanceof Error ? error.message : 'Error generando la imagen. Por favor intenta de nuevo.';
+      loadingState.style.display = 'none';
+      errorState.style.display = 'block';
+    } finally {
+      generateBtn.disabled = false;
+    }
+  }
+
+  function showErrorState() {
+    generatorResult.style.display = 'block';
+    loadingState.style.display = 'none';
+    generatedImageContainer.style.display = 'none';
+    errorState.style.display = 'block';
+  }
+</script>

@@ -1,0 +1,134 @@
+---
+import type { WorkStep } from "../data/profile";
+
+interface Props {
+  steps: WorkStep[];
+}
+
+const { steps } = Astro.props;
+
+const icons: Record<string, string> = {
+  search: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />`,
+  clipboard: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />`,
+  code: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />`,
+  rocket: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />`,
+};
+---
+
+<!-- Desktop: Timeline horizontal -->
+<div class="hidden lg:block">
+  <div class="relative">
+    <!-- Línea conectora -->
+    <div class="absolute top-16 left-0 right-0 h-0.5 bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500"></div>
+
+    <div class="grid grid-cols-4 gap-6">
+      {steps.map((step, index) => (
+        <div
+          class="step-item relative text-center"
+          style={`animation-delay: ${index * 0.2}s`}
+        >
+          <!-- Número y círculo -->
+          <div class="relative z-10 mx-auto mb-6">
+            <div class="w-32 h-32 mx-auto glass-panel rounded-full flex items-center justify-center group hover:neon-glow transition-all duration-300">
+              <!-- Número de paso -->
+              <div class="absolute -top-2 -right-2 w-8 h-8 cyber-gradient rounded-full flex items-center justify-center text-sm font-bold text-white dark:text-deep-space">
+                {step.id}
+              </div>
+              <!-- Icono -->
+              <svg
+                class="w-12 h-12 text-cyan-500 dark:text-cyan-400 group-hover:scale-110 transition-transform duration-300"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                set:html={icons[step.icon] || icons.code}
+              />
+            </div>
+          </div>
+
+          <!-- Contenido -->
+          <div class="px-2">
+            <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-2 font-['Orbitron']">
+              {step.title}
+            </h3>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mb-2 leading-relaxed">
+              {step.description}
+            </p>
+            {step.duration && (
+              <span class="inline-block text-xs px-3 py-1 rounded-full bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300">
+                {step.duration}
+              </span>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+
+<!-- Mobile: Timeline vertical -->
+<div class="lg:hidden">
+  <div class="relative">
+    <!-- Línea conectora vertical -->
+    <div class="absolute left-8 top-0 bottom-0 w-0.5 bg-gradient-to-b from-cyan-400 via-purple-500 to-pink-500"></div>
+
+    <div class="space-y-8">
+      {steps.map((step, index) => (
+        <div
+          class="step-item relative flex gap-6"
+          style={`animation-delay: ${index * 0.15}s`}
+        >
+          <!-- Círculo con icono -->
+          <div class="relative z-10 flex-shrink-0">
+            <div class="w-16 h-16 glass-panel rounded-full flex items-center justify-center group">
+              <!-- Número de paso -->
+              <div class="absolute -top-1 -right-1 w-6 h-6 cyber-gradient rounded-full flex items-center justify-center text-xs font-bold text-white dark:text-deep-space">
+                {step.id}
+              </div>
+              <!-- Icono -->
+              <svg
+                class="w-7 h-7 text-cyan-500 dark:text-cyan-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                set:html={icons[step.icon] || icons.code}
+              />
+            </div>
+          </div>
+
+          <!-- Contenido -->
+          <div class="flex-1 glass-panel rounded-xl p-4 pb-5">
+            <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-2 font-['Orbitron']">
+              {step.title}
+            </h3>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mb-3 leading-relaxed">
+              {step.description}
+            </p>
+            {step.duration && (
+              <span class="inline-block text-xs px-3 py-1 rounded-full bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300">
+                {step.duration}
+              </span>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  .step-item {
+    animation: fadeInUp 0.6s ease-out forwards;
+    opacity: 0;
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>

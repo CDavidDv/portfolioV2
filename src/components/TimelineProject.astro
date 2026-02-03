@@ -1,0 +1,512 @@
+---
+import type { TimelineProject } from "../data/profile";
+
+interface Props {
+  projects: TimelineProject[];
+  maxProjects?: number;
+}
+
+const { projects, maxProjects = 3 } = Astro.props;
+
+// Todos los proyectos invertidos
+const allProjectsReversed = [...projects].reverse();
+
+// Limitar a los últimos N proyectos para la vista inicial
+const limitedProjects = allProjectsReversed.slice(0, maxProjects);
+
+// Agrupar por año
+const projectsByYear = limitedProjects.reduce((acc, project) => {
+  const year = project.year;
+  if (!acc[year]) acc[year] = [];
+  acc[year].push(project);
+  return acc;
+}, {} as Record<number, TimelineProject[]>);
+
+// Agrupar todos los proyectos por año (para vista expandida)
+const allProjectsByYear = allProjectsReversed.reduce((acc, project) => {
+  const year = project.year;
+  if (!acc[year]) acc[year] = [];
+  acc[year].push(project);
+  return acc;
+}, {} as Record<number, TimelineProject[]>);
+
+// Ordenar años de mayor a menor (más recientes primero)
+const sortedYears = Object.keys(projectsByYear)
+  .map(Number)
+  .sort((a, b) => b - a);
+
+const allSortedYears = Object.keys(allProjectsByYear)
+  .map(Number)
+  .sort((a, b) => b - a);
+
+// Verificar si hay proyectos adicionales
+const hasMoreProjects = projects.length > maxProjects;
+---
+
+<style>
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-fadeInUp {
+    animation: fadeInUp 0.6s ease-out forwards;
+  }
+
+  .year-title::before,
+  .year-title::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 30px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.3;
+    transform: translateY(-50%);
+  }
+
+  .year-title::before {
+    right: 100%;
+    margin-right: 1rem;
+  }
+
+  .year-title::after {
+    left: 100%;
+    margin-left: 1rem;
+  }
+
+  @media (max-width: 1024px) {
+    .year-title::before,
+    .year-title::after {
+      display: none;
+    }
+  }
+</style>
+
+<section id="timeline" class="timeline-section bg-primary relative" data-section="timeline">
+  <div class="max-w-4xl mx-auto relative">
+    <!-- Título de sección -->
+    <h2 class="section-title">Timeline</h2>
+
+    <!-- Línea central del timeline -->
+    <div class="timeline-center-line"></div>
+
+    <!-- Vista inicial (proyectos limitados) -->
+    <div id="timelineLimited">
+      {sortedYears.map((year, yearIndex) => (
+        <div class="timeline-year-group mb-16" style={`animation-delay: ${yearIndex * 0.1}s;`}>
+          <!-- Año como header -->
+          <div class="text-center mb-8 relative z-10">
+            <h3 class="text-4xl font-bold text-accent-primary inline-block px-6 bg-primary year-title">{year}</h3>
+          </div>
+
+          <!-- Proyectos del año -->
+          <div class="flex flex-col gap-12">
+            {projectsByYear[year]?.map((project, projectIndex) => {
+              const isLeft = projectIndex % 2 === 0;
+              return (
+              <div
+                
+                class="timeline-item grid grid-cols-[1fr_40px_1fr] gap-6 items-start"
+                style={`animation-delay: ${yearIndex * 0.1 + projectIndex * 0.05}s;`}
+              >
+                <!-- Columna izquierda -->
+                <div class={isLeft ? '' : 'col-start-1'}>
+                  {isLeft && (
+                    <div class="project-card bg-secondary border p-4 rounded-lg flex flex-col">
+                      <div class="flex justify-between items-start gap-4  mb-4">
+                        <h4 class="text-xl text-text-primary font-bold ">{project.title}</h4>
+                        <span class="text-xs text-accent-primary uppercase font-semibold tracking-wide whitespace-nowrap">
+                          {new Date(project.date).toLocaleDateString('es-ES', { year: 'numeric', month: 'short', day: 'numeric' })}
+                        </span>
+                      </div>
+                      {project.client && (
+                        <p class="text-sm text-muted mb-3">para <strong class="text-text-secondary">{project.client}</strong></p>
+                      )}
+                      <p class="text-sm text-text-secondary mb-4 leading-relaxed">{project.description}</p>
+                      <div class="flex flex-wrap gap-2 mb-4">
+                        {project.technologies.slice(0, 8).map((tech) => (
+                          <span class="text-xs px-3 py-1 bg-tertiary border border-border rounded-full text-text-secondary capitalize">{tech}</span>
+                        ))}
+                        {project.technologies.length > 4 && (
+                          <span class="text-xs px-3 py-1 bg-transparent border border-accent-primary rounded-full text-accent-primary font-semibold">+{project.technologies.length - 4}</span>
+                        )}
+                      </div>
+                      {project.images.length > 0 && (
+                        <div class="w-full h-48 mb-4 rounded-md overflow-hidden border border-border">
+                          <img src={project.images[0]} alt={project.title} loading="lazy" class="w-full h-full object-cover" />
+                        </div>
+                      )}
+                      <div class="flex gap-4 mt-auto">
+                        {project.urlweb && (
+                          <a href={project.urlweb} class="project-btn flex-1 px-4 py-3 bg-tertiary rounded text-accent-primary text-sm font-semibold flex items-center justify-center gap-2" target="_blank" rel="noopener noreferrer">Ver demo →</a>
+                        )}
+                        {project.url && (
+                          <a href={project.url} class="project-btn flex-1 px-4 py-3 bg-tertiary rounded text-accent-primary text-sm font-semibold flex items-center justify-center gap-2" target="_blank" rel="noopener noreferrer">Código →</a>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <!-- Punto central del timeline -->
+                <div class="timeline-dot col-start-2 row-start-1 w-10 h-10 bg-secondary border-2 border-accent-primary rounded-full flex items-center justify-center justify-self-center relative z-5">
+                  <div class="w-4 h-4 bg-accent-primary rounded-full"></div>
+                </div>
+
+                <!-- Columna derecha -->
+                <div class={!isLeft ? '' : 'col-start-3 row-start-1'}>
+                  {!isLeft && (
+                    <div class="project-card bg-secondary border p-6 rounded-lg flex flex-col">
+                      <div class="flex justify-between items-start gap-4 mb-4">
+                        <h4 class="text-xl text-text-primary font-bold">{project.title}</h4>
+                        <span class="text-xs text-accent-primary uppercase font-semibold tracking-wide whitespace-nowrap">
+                          {new Date(project.date).toLocaleDateString('es-ES', { year: 'numeric', month: 'short', day: 'numeric' })}
+                        </span>
+                      </div>
+                      {project.client && (
+                        <p class="text-sm text-muted mb-3">para <strong class="text-text-secondary">{project.client}</strong></p>
+                      )}
+                      <p class="text-sm text-text-secondary mb-4 leading-relaxed">{project.description}</p>
+                      <div class="flex flex-wrap gap-2 mb-4">
+                        {project.technologies.slice(0, 4).map((tech) => (
+                          <span class="text-xs px-3 py-1 bg-tertiary border border-border rounded-full text-text-secondary capitalize">{tech}</span>
+                        ))}
+                        {project.technologies.length > 4 && (
+                          <span class="text-xs px-3 py-1 bg-transparent border border-accent-primary rounded-full text-accent-primary font-semibold">+{project.technologies.length - 4}</span>
+                        )}
+                      </div>
+                      {project.images.length > 0 && (
+                        <div class="w-full h-48 mb-4 rounded-md overflow-hidden border border-border">
+                          <img src={project.images[0]} alt={project.title} loading="lazy" class="w-full h-full object-cover" />
+                        </div>
+                      )}
+                      <div class="flex gap-4 mt-auto">
+                        {project.urlweb && (
+                          <a href={project.urlweb} class="project-btn flex-1 px-4 py-3 bg-tertiary rounded text-accent-primary text-sm font-semibold flex items-center justify-center gap-2" target="_blank" rel="noopener noreferrer">Ver demo →</a>
+                        )}
+                        {project.url && (
+                          <a href={project.url} class="project-btn flex-1 px-4 py-3 bg-tertiary rounded text-accent-primary text-sm font-semibold flex items-center justify-center gap-2" target="_blank" rel="noopener noreferrer">Código →</a>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <!-- Vista expandida (todos los proyectos) -->
+    <div class="hidden" id="timelineExpanded">
+      {allSortedYears.map((year, yearIndex) => (
+        <div  class="timeline-year-group mb-16" style={`animation-delay: ${yearIndex * 0.1}s;`}>
+          <!-- Año como header -->
+          <div class="text-center mb-8 relative z-10">
+            <h3 class="text-4xl font-bold text-accent-primary inline-block px-6 bg-primary year-title">{year}</h3>
+          </div>
+
+          <!-- Proyectos del año -->
+          <div class="flex flex-col gap-12">
+            {allProjectsByYear[year]?.map((project, projectIndex) => {
+              const isLeft = projectIndex % 2 === 0;
+              return (
+              <div
+                class="timeline-item grid grid-cols-[1fr_40px_1fr] gap-6 items-start"
+                style={`animation-delay: ${yearIndex * 0.1 + projectIndex * 0.05}s;`}
+              >
+                <!-- Columna izquierda -->
+                <div class={isLeft ? '' : 'col-start-1'}>
+                  {isLeft && (
+                    <div class="project-card bg-secondary border p-6 rounded-lg flex flex-col">
+                      <div class="flex justify-between items-start gap-4 mb-4">
+                        <h4 class="text-xl text-text-primary font-bold">{project.title}</h4>
+                        <span class="text-xs text-accent-primary uppercase font-semibold tracking-wide whitespace-nowrap">
+                          {new Date(project.date).toLocaleDateString('es-ES', { year: 'numeric', month: 'short', day: 'numeric' })}
+                        </span>
+                      </div>
+                      {project.client && (
+                        <p class="text-sm text-muted mb-3">para <strong class="text-text-secondary">{project.client}</strong></p>
+                      )}
+                      <p class="text-sm text-text-secondary mb-4 leading-relaxed">{project.description}</p>
+                      <div class="flex flex-wrap gap-2 mb-4">
+                        {project.technologies.slice(0, 4).map((tech) => (
+                          <span  class="text-xs px-3 py-1 bg-tertiary border border-border rounded-full text-text-secondary capitalize">{tech}</span>
+                        ))}
+                        {project.technologies.length > 4 && (
+                          <span class="text-xs px-3 py-1 bg-transparent border border-accent-primary rounded-full text-accent-primary font-semibold">+{project.technologies.length - 4}</span>
+                        )}
+                      </div>
+                      {project.images.length > 0 && (
+                        <div class="w-full h-48 mb-4 rounded-md overflow-hidden border border-border">
+                          <img src={project.images[0]} alt={project.title} loading="lazy" class="w-full h-full object-cover" />
+                        </div>
+                      )}
+                      <div class="flex gap-4 mt-auto">
+                        {project.urlweb && (
+                          <a href={project.urlweb} class="project-btn flex-1 px-4 py-3 bg-tertiary rounded text-accent-primary text-sm font-semibold flex items-center justify-center gap-2" target="_blank" rel="noopener noreferrer">Ver demo →</a>
+                        )}
+                        {project.url && (
+                          <a href={project.url} class="project-btn flex-1 px-4 py-3 bg-tertiary rounded text-accent-primary text-sm font-semibold flex items-center justify-center gap-2" target="_blank" rel="noopener noreferrer">Código →</a>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <!-- Punto central del timeline -->
+                <div class="timeline-dot col-start-2 row-start-1 w-10 h-10 bg-secondary border-2 border-accent-primary rounded-full flex items-center justify-center justify-self-center relative z-5">
+                  <div class="w-4 h-4 bg-accent-primary rounded-full"></div>
+                </div>
+
+                <!-- Columna derecha -->
+                <div class={!isLeft ? '' : 'col-start-3 row-start-1'}>
+                  {!isLeft && (
+                    <div class="project-card bg-secondary border p-6 rounded-lg flex flex-col">
+                      <div class="flex justify-between items-start gap-4 mb-4">
+                        <h4 class="text-xl text-text-primary font-bold">{project.title}</h4>
+                        <span class="text-xs text-accent-primary uppercase font-semibold tracking-wide whitespace-nowrap">
+                          {new Date(project.date).toLocaleDateString('es-ES', { year: 'numeric', month: 'short', day: 'numeric' })}
+                        </span>
+                      </div>
+                      {project.client && (
+                        <p class="text-sm text-muted mb-3">para <strong class="text-text-secondary">{project.client}</strong></p>
+                      )}
+                      <p class="text-sm text-text-secondary mb-4 leading-relaxed">{project.description}</p>
+                      <div class="flex flex-wrap gap-2 mb-4">
+                        {project.technologies.slice(0, 4).map((tech) => (
+                          <span class="text-xs px-3 py-1 bg-tertiary border border-border rounded-full text-text-secondary capitalize">{tech}</span>
+                        ))}
+                        {project.technologies.length > 4 && (
+                          <span class="text-xs px-3 py-1 bg-transparent border border-accent-primary rounded-full text-accent-primary font-semibold">+{project.technologies.length - 4}</span>
+                        )}
+                      </div>
+                      {project.images.length > 0 && (
+                        <div class="w-full h-48 mb-4 rounded-md overflow-hidden border border-border">
+                          <img src={project.images[0]} alt={project.title} loading="lazy" class="w-full h-full object-cover" />
+                        </div>
+                      )}
+                      <div class="flex gap-4 mt-auto">
+                        {project.urlweb && (
+                          <a href={project.urlweb} class="project-btn flex-1 px-4 py-3 bg-tertiary rounded text-accent-primary text-sm font-semibold flex items-center justify-center gap-2" target="_blank" rel="noopener noreferrer">Ver demo →</a>
+                        )}
+                        {project.url && (
+                          <a href={project.url} class="project-btn flex-1 px-4 py-3 bg-tertiary rounded text-accent-primary text-sm font-semibold flex items-center justify-center gap-2" target="_blank" rel="noopener noreferrer">Código →</a>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <!-- Botón para ver más/menos -->
+    {hasMoreProjects && (
+      <div class="view-all-container flex justify-center mt-12 pt-8">
+        <button class="view-all-btn px-10 py-3 rounded-md text-primary font-semibold cursor-pointer flex items-center gap-3 uppercase tracking-wide text-sm" id="viewAllBtn">
+          <span class="btn-text">Ver todos los proyectos</span>
+          <span class="btn-icon inline-block">↓</span>
+        </button>
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .timeline-year-group {
+    animation: fadeInUp 0.6s ease-out forwards;
+    opacity: 0;
+  }
+
+  .timeline-item {
+    animation: fadeInUp 0.6s ease-out forwards;
+    opacity: 0;
+  }
+
+  .timeline-center-line {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, rgb(0 245 255), transparent);
+    transform: translateX(-50%);
+    z-index: 0;
+  }
+
+  .timeline-dot {
+    box-shadow: 0 0 20px rgba(0, 245, 255, 0.2);
+  }
+
+  .project-card {
+    border-color: rgb(0 245 255 / 0.3);
+    transition: all 0.3s ease;
+  }
+
+  .project-card:hover {
+    border-color: rgb(0 245 255);
+    box-shadow: 0 0 20px rgba(0, 245, 255, 0.2);
+    transform: translateY(-4px);
+  }
+
+  .project-btn {
+    border: 1px solid rgb(0 245 255 / 0.3);
+    text-decoration: none;
+    transition: all 0.3s ease;
+  }
+
+  .project-btn:hover {
+    border-color: rgb(0 245 255);
+    box-shadow: 0 0 10px rgba(0, 245, 255, 0.1);
+  }
+
+  .year-title::before,
+  .year-title::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 30px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.3;
+    transform: translateY(-50%);
+  }
+
+  .year-title::before {
+    right: 100%;
+    margin-right: 1rem;
+  }
+
+  .year-title::after {
+    left: 100%;
+    margin-left: 1rem;
+  }
+
+  .view-all-container {
+    border-top: 1px solid rgb(26 26 26);
+  }
+
+  .view-all-btn {
+    background: linear-gradient(to right, rgb(0 245 255), rgb(138 43 226));
+    transition: all 0.3s ease;
+  }
+
+  .view-all-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 245, 255, 0.2);
+  }
+
+  .view-all-btn:active {
+    transform: translateY(0);
+  }
+
+  .btn-icon {
+    transition: transform 0.3s ease;
+  }
+
+  .view-all-btn.expanded .btn-icon {
+    transform: rotate(180deg);
+  }
+
+  .section-title {
+    font-size: 2.5rem;
+    color: var(--text-primary);
+    margin-bottom: 3rem;
+    position: relative;
+    display: inline-block;
+  }
+
+  .section-title::after {
+    content: '';
+    position: absolute;
+    bottom: -1rem;
+    left: 0;
+    width: 100px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent-primary), transparent);
+    border-radius: 2px;
+  }
+
+  .timeline-section {
+    margin-left: 240px;
+    padding: 4rem;
+  }
+
+  @media (max-width: 1024px) {
+    .timeline-section {
+      margin-left: 200px;
+      padding: 2rem 1rem;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .timeline-section {
+      margin-left: 0;
+      padding: 1rem;
+    }
+
+    .year-title::before,
+    .year-title::after {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const viewAllBtn = document.getElementById('viewAllBtn');
+    const timelineLimited = document.getElementById('timelineLimited');
+    const timelineExpanded = document.getElementById('timelineExpanded');
+
+    if (viewAllBtn && timelineLimited && timelineExpanded) {
+      let isExpanded = false;
+
+      viewAllBtn.addEventListener('click', () => {
+        isExpanded = !isExpanded;
+
+        if (isExpanded) {
+          timelineLimited.classList.add('hidden');
+          timelineExpanded.classList.remove('hidden');
+          viewAllBtn.classList.add('expanded');
+          const btnText = viewAllBtn.querySelector('.btn-text');
+          if (btnText) {
+            btnText.textContent = 'Ver menos proyectos';
+          }
+        } else {
+          timelineLimited.classList.remove('hidden');
+          timelineExpanded.classList.add('hidden');
+          viewAllBtn.classList.remove('expanded');
+          const btnText = viewAllBtn.querySelector('.btn-text');
+          if (btnText) {
+            btnText.textContent = 'Ver todos los proyectos';
+          }
+        }
+      });
+    }
+  });
+</script>

@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir /s /b)",
+      "Bash(npm run dev:*)",
+      "Bash(timeout:*)",
+      "Bash(curl:*)",
+      "Bash(npm run build:*)",
+      "Bash(npm ls:*)",
+      "Bash(findstr:*)",
+      "Bash(node -e \"const fs=require\\(''fs''\\); const css=fs.readFileSync\\(''dist/_astro/index.nDjuKTum.css'',''utf8''\\); const classes=[''.p-6{'',''.p-20{'',''.bg-secondary{'',''.bg-accent-primary{'',''.border-2{'',''.border-accent-primary{'',''.rounded-full{'',''.w-10{'',''.h-10{'',''.w-4{'',''.h-4{'',''.flex{'',''.items-center{'',''.justify-center{'',''.gap-6{'']; classes.forEach\\(c=>{console.log\\(c, css.includes\\(c\\)?''YES'':''NO''\\)}\\)\")",
+      "Bash(node:*)"
+    ]
+  }
+}

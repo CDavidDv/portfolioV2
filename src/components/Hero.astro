@@ -1,0 +1,163 @@
+---
+import Stats from "./Stats.astro";
+import type { Stat } from "../data/profile";
+
+interface Props {
+  name: string;
+  role: string;
+  summary: string;
+  tagline?: string;
+  availability?: boolean;
+  stats?: Stat[];
+}
+
+const { name, role, summary, tagline, availability = true, stats } = Astro.props;
+---
+<section id="inicio" class="relative min-h-screen flex items-center justify-center overflow-hidden">
+  <!-- Fondo animado con partículas -->
+  <div class="absolute inset-0 hex-pattern opacity-30"></div>
+  <div class="absolute inset-0 circuit-lines opacity-20"></div>
+
+  <!-- Efectos de partículas flotantes optimizados -->
+  <div class="absolute inset-0 pointer-events-none hidden md:block">
+    <div class="absolute top-1/4 left-1/4 w-2 h-2 bg-cyan-400 rounded-full neon-glow float-animation" style="animation-delay: 0s;"></div>
+    <div class="absolute top-1/3 right-1/4 w-1 h-1 bg-purple-400 rounded-full neon-glow float-animation" style="animation-delay: 1s;"></div>
+    <div class="absolute bottom-1/4 left-1/3 w-1.5 h-1.5 bg-pink-400 rounded-full neon-glow float-animation" style="animation-delay: 2s;"></div>
+  </div>
+
+  <!-- Contenido principal -->
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+    <div class="text-center">
+      <!-- Indicador de disponibilidad -->
+      {availability && (
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-panel mb-6">
+          <span class="relative flex h-3 w-3">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+          </span>
+          <span class="text-sm font-medium text-gray-600 dark:text-gray-300">Disponible para nuevos proyectos</span>
+        </div>
+      )}
+
+      <!-- Título principal con efecto cyber -->
+      <div class="mb-6">
+        <h1 class="text-5xl sm:text-6xl lg:text-7xl font-bold cyber-title mb-4">
+          {name}
+        </h1>
+        <div class="h-1 w-32 mx-auto cyber-gradient neon-glow"></div>
+      </div>
+
+      <!-- Rol con efecto typewriter -->
+      <div class="mb-4">
+        <p id="typewriter-role" class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-blue-600 dark:text-cyan-300 font-mono min-h-[1.2em]">
+          {role}
+        </p>
+      </div>
+
+      <!-- Tagline / Propuesta de valor -->
+      {tagline && (
+        <p class="text-lg sm:text-xl text-gray-600 dark:text-gray-400 mb-8 font-medium">
+          {tagline}
+        </p>
+      )}
+
+      <!-- Descripción con glassmorphism -->
+      <div class="glass-panel rounded-2xl p-6 sm:p-8 mb-10 max-w-4xl mx-auto">
+        <p class="text-base sm:text-lg text-gray-700 dark:text-gray-200 leading-relaxed">
+          {summary}
+        </p>
+      </div>
+
+      <!-- Botones de acción con efectos cyber -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 mb-12">
+        <a
+          href="#servicios"
+          class="cyber-button px-8 py-4 rounded-lg text-lg font-bold transform transition-all duration-300 hover:scale-105"
+        >
+          <span class="relative z-10">Ver Servicios</span>
+        </a>
+
+        <a
+          href="#contacto"
+          class="group neon-border bg-transparent px-8 py-4 rounded-lg text-lg font-semibold text-blue-600 dark:text-cyan-300 hover:text-blue-800 dark:hover:text-white transition-all duration-300 hover:neon-glow"
+        >
+          <span class="flex items-center gap-2">
+            Contactar
+            <svg class="w-5 h-5 transform transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+            </svg>
+          </span>
+        </a>
+
+        <a
+          href="#proyectos"
+          class="text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white font-semibold transition-colors flex items-center gap-2"
+        >
+          <span>Ver Proyectos</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </a>
+      </div>
+
+      <!-- Stats -->
+      {stats && stats.length > 0 && (
+        <div class="max-w-3xl mx-auto mb-8">
+          <Stats stats={stats} />
+        </div>
+      )}
+    </div>
+
+    <!-- Indicador de scroll -->
+    <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2">
+      <div class="flex flex-col items-center space-y-2 text-blue-600 dark:text-cyan-300 cyber-pulse">
+        <span class="text-sm font-mono">SCROLL</span>
+        <svg class="w-6 h-6 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Elementos decorativos geométricos (solo desktop) -->
+  <div class="hidden lg:block absolute top-20 left-10 w-20 h-20 border-2 border-blue-400 dark:border-cyan-400 rotate-45 opacity-10 dark:opacity-20 neon-flicker"></div>
+  <div class="hidden lg:block absolute bottom-20 right-10 w-16 h-16 border-2 border-purple-400 dark:border-purple-400 rotate-12 opacity-10 dark:opacity-20 neon-flicker" style="animation-delay: 0.5s;"></div>
+</section>
+
+<script>
+  // Efecto de máquina de escribir dinámico
+  function typeWriter(element: HTMLElement, text: string, speed: number = 100) {
+    let i = 0;
+    element.innerHTML = '';
+    element.style.borderRight = '2px solid var(--cyber-cyan)';
+
+    function type() {
+      if (i < text.length) {
+        element.innerHTML += text.charAt(i);
+        i++;
+        setTimeout(type, speed);
+      } else {
+        // Parpadeo del cursor al terminar
+        setTimeout(() => {
+          element.style.borderRight = '2px solid transparent';
+          setTimeout(() => {
+            element.style.borderRight = '2px solid var(--cyber-cyan)';
+          }, 500);
+        }, 1000);
+      }
+    }
+    type();
+  }
+
+  // Inicializar efectos cuando se carga la página
+  document.addEventListener('DOMContentLoaded', () => {
+    const typewriterElement = document.querySelector('#typewriter-role') as HTMLElement;
+    if (typewriterElement) {
+      const originalText = typewriterElement.textContent || '';
+      // Limpiar el texto inicial y empezar la animación después de un retraso
+      setTimeout(() => {
+        typeWriter(typewriterElement, originalText, 80);
+      }, 1500);
+    }
+  });
+</script>

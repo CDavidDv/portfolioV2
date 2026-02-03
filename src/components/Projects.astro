@@ -1,0 +1,257 @@
+---
+import type { Project, ProjectCategory } from "../data/profile";
+import ProjectFilter from "./ProjectFilter.astro";
+
+interface Props {
+  projects: Project[];
+}
+
+const { projects } = Astro.props as Props;
+
+const getTechnologyColor = (tech: string) => {
+  const colors: Record<string, string> = {
+    javascript: "bg-yellow-500/20 text-yellow-600 dark:text-yellow-400 border-yellow-500/40",
+    html: "bg-orange-500/20 text-orange-600 dark:text-orange-400 border-orange-500/40",
+    css: "bg-blue-500/20 text-blue-600 dark:text-blue-400 border-blue-500/40",
+    tailwind: "bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 border-cyan-500/40",
+    vue: "bg-green-500/20 text-green-600 dark:text-green-400 border-green-500/40",
+    react: "bg-sky-500/20 text-sky-600 dark:text-sky-400 border-sky-500/40",
+    laravel: "bg-red-500/20 text-red-600 dark:text-red-400 border-red-500/40",
+    php: "bg-purple-500/20 text-purple-600 dark:text-purple-400 border-purple-500/40",
+    mysql: "bg-blue-500/20 text-blue-600 dark:text-blue-400 border-blue-500/40",
+    astro: "bg-fuchsia-500/20 text-fuchsia-600 dark:text-fuchsia-400 border-fuchsia-500/40",
+    java: "bg-red-500/20 text-red-600 dark:text-red-400 border-red-500/40",
+    sqlite: "bg-gray-500/20 text-gray-600 dark:text-gray-400 border-gray-500/40",
+    netbeans: "bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border-indigo-500/40",
+    bootstrap: "bg-violet-500/20 text-violet-600 dark:text-violet-400 border-violet-500/40",
+    flutter: "bg-blue-500/20 text-blue-600 dark:text-blue-400 border-blue-500/40",
+    firebase: "bg-amber-500/20 text-amber-600 dark:text-amber-400 border-amber-500/40",
+  };
+  return colors[tech.toLowerCase()] || "bg-gray-500/20 text-gray-600 dark:text-gray-400 border-gray-500/40";
+};
+
+const getCategoryLabel = (category: ProjectCategory) => {
+  const labels: Record<ProjectCategory, string> = {
+    all: "Todos",
+    web: "Web",
+    fullstack: "Fullstack",
+    mobile: "Mobile",
+    desktop: "Desktop",
+  };
+  return labels[category];
+};
+
+// Calcular conteo por categoría
+const categoryCounts = projects.reduce((acc, project) => {
+  acc[project.category] = (acc[project.category] || 0) + 1;
+  return acc;
+}, {} as Record<ProjectCategory, number>);
+
+const categories: { id: ProjectCategory; label: string; count: number }[] = [
+  { id: "all", label: "Todos", count: projects.length },
+  { id: "web", label: "Web", count: categoryCounts.web || 0 },
+  { id: "fullstack", label: "Fullstack", count: categoryCounts.fullstack || 0 },
+  { id: "mobile", label: "Mobile", count: categoryCounts.mobile || 0 },
+  { id: "desktop", label: "Desktop", count: categoryCounts.desktop || 0 },
+].filter(cat => cat.id === "all" || cat.count > 0);
+
+const featuredProjects = projects.filter(p => p.featured);
+const otherProjects = projects.filter(p => !p.featured);
+---
+<div class="relative">
+  <!-- Elementos decorativos de fondo -->
+  <div class="absolute top-0 right-0 w-72 h-72 bg-cyan-400/10 rounded-full blur-3xl"></div>
+  <div class="absolute bottom-0 left-0 w-64 h-64 bg-purple-400/10 rounded-full blur-3xl"></div>
+
+  <!-- Filtros de categoría -->
+  <ProjectFilter categories={categories} activeCategory="all" />
+
+  {featuredProjects.length > 0 && (
+    <div class="mb-16 relative z-10">
+      <div class="text-center mb-12">
+        <div class="inline-flex items-center gap-3 mb-4">
+          <div class="h-px w-12 cyber-gradient"></div>
+          <h3 class="text-2xl md:text-3xl font-bold cyber-title">Proyectos Destacados</h3>
+          <div class="h-px w-12 cyber-gradient"></div>
+        </div>
+        <p class="text-gray-600 dark:text-gray-400 text-sm font-mono">Los trabajos más relevantes de mi portafolio</p>
+      </div>
+      <div class="grid lg:grid-cols-2 gap-8">
+        {featuredProjects.map((project, index) => (
+          <article
+            class="group glass-panel rounded-2xl overflow-hidden hover:neon-glow transition-all duration-500 transform hover:-translate-y-2 hover:scale-[1.02]"
+            style={`animation: fadeInUp 0.6s ease-out ${index * 0.15}s both;`}
+            data-project-category={project.category}
+          >
+            {project.images && project.images.length > 0 && (
+              <div class="aspect-video bg-gradient-to-br from-gray-800 to-gray-900 overflow-hidden relative">
+                <img
+                  src={project.images[0]}
+                  alt={project.title}
+                  class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                  loading="lazy"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+                <!-- Badge de destacado -->
+                <div class="absolute top-4 left-4 px-3 py-1 rounded-full bg-cyan-400/90 backdrop-blur-sm flex items-center gap-2">
+                  <div class="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+                  <span class="text-xs font-bold text-gray-900 uppercase tracking-wide">Destacado</span>
+                </div>
+              </div>
+            )}
+            <div class="p-6 md:p-8">
+              <h4 class="font-bold text-xl md:text-2xl cyber-title mb-3">
+                {project.title}
+              </h4>
+              <p class="text-gray-600 dark:text-gray-300 mb-6 line-clamp-3 leading-relaxed">
+                {project.description}
+              </p>
+
+              <!-- Línea separadora -->
+              <div class="h-px w-full bg-gradient-to-r from-cyan-400/30 via-purple-400/30 to-transparent mb-6"></div>
+
+              <div class="flex flex-wrap gap-2 mb-6">
+                {project.technologies.map((tech) => (
+                  <span class={`text-xs px-3 py-1.5 rounded-lg font-medium border ${getTechnologyColor(tech)}
+                               transform hover:scale-105 transition-transform duration-200 cursor-default`}>
+                    {tech}
+                  </span>
+                ))}
+              </div>
+              <div class="flex gap-4">
+                {project.urlweb && project.urlweb !== "" && (
+                  <a
+                    href={project.urlweb}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="cyber-button px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 hover:scale-105"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                    </svg>
+                    Ver Sitio
+                  </a>
+                )}
+                {project.url && project.url !== "" && (
+                  <a
+                    href={project.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="neon-border bg-transparent px-5 py-2.5 rounded-lg text-sm font-semibold text-cyan-600 dark:text-cyan-400 hover:text-cyan-800 dark:hover:text-white transition-all duration-300 flex items-center gap-2 hover:neon-glow hover:scale-105"
+                  >
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                    </svg>
+                    Código
+                  </a>
+                )}
+              </div>
+            </div>
+            <!-- Línea decorativa inferior -->
+            <div class="absolute bottom-0 left-0 right-0 h-1 cyber-gradient opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+          </article>
+        ))}
+      </div>
+    </div>
+  )}
+
+  {otherProjects.length > 0 && (
+    <div class="relative z-10">
+      <div class="text-center mb-12">
+        <div class="inline-flex items-center gap-3 mb-4">
+          <div class="h-px w-8 plasma-gradient"></div>
+          <h3 class="text-xl md:text-2xl font-bold cyber-title">Otros Proyectos</h3>
+          <div class="h-px w-8 plasma-gradient"></div>
+        </div>
+        <p class="text-gray-600 dark:text-gray-400 text-sm font-mono">Más trabajos y experimentos</p>
+      </div>
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {otherProjects.map((project, index) => (
+          <article
+            class="group glass-panel rounded-xl overflow-hidden hover:neon-glow transition-all duration-300 transform hover:-translate-y-2"
+            style={`animation: fadeInUp 0.5s ease-out ${index * 0.1}s both;`}
+            data-project-category={project.category}
+          >
+            {project.images && project.images.length > 0 && (
+              <div class="aspect-video bg-gradient-to-br from-gray-800 to-gray-900 overflow-hidden relative">
+                <img
+                  src={project.images[0]}
+                  alt={project.title}
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  loading="lazy"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent"></div>
+              </div>
+            )}
+            <div class="p-6">
+              <h4 class="font-bold text-lg cyber-title mb-2 line-clamp-1">
+                {project.title}
+              </h4>
+              <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 line-clamp-2 leading-relaxed">
+                {project.description}
+              </p>
+              <div class="flex flex-wrap gap-2 mb-4">
+                {project.technologies.slice(0, 3).map((tech) => (
+                  <span class={`text-xs px-2.5 py-1 rounded-md font-medium border ${getTechnologyColor(tech)}`}>
+                    {tech}
+                  </span>
+                ))}
+                {project.technologies.length > 3 && (
+                  <span class="text-xs px-2.5 py-1 rounded-md font-medium bg-gray-500/20 text-gray-600 dark:text-gray-400 border border-gray-500/40">
+                    +{project.technologies.length - 3}
+                  </span>
+                )}
+              </div>
+
+              <!-- Línea separadora -->
+              <div class="h-px w-full bg-gradient-to-r from-cyan-400/20 via-purple-400/20 to-transparent mb-4"></div>
+
+              <div class="flex gap-4 text-sm">
+                {project.urlweb && project.urlweb !== "" && (
+                  <a
+                    href={project.urlweb}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-cyan-600 dark:text-cyan-400 hover:text-cyan-800 dark:hover:text-cyan-300 font-semibold hover:underline flex items-center gap-1 transition-colors"
+                  >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                    </svg>
+                    Ver sitio
+                  </a>
+                )}
+                {project.url && project.url !== "" && (
+                  <a
+                    href={project.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-purple-600 dark:text-purple-400 hover:text-purple-800 dark:hover:text-purple-300 font-semibold hover:underline flex items-center gap-1 transition-colors"
+                  >
+                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                    </svg>
+                    Código
+                  </a>
+                )}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  )}
+</div>
+
+<!-- Animaciones -->
+<style>
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>

@@ -1,0 +1,54 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  subtitle?: string;
+}
+
+const { id, title, subtitle } = Astro.props as Props;
+---
+<section id={id} class="relative scroll-mt-24 py-20 sm:py-24 overflow-hidden">
+  <!-- Fondo con patrón hexagonal -->
+  <div class="absolute inset-0 hex-pattern opacity-5"></div>
+
+  <!-- Líneas decorativas laterales -->
+  <div class="absolute left-0 top-1/4 bottom-1/4 w-px cyber-gradient opacity-30"></div>
+  <div class="absolute right-0 top-1/4 bottom-1/4 w-px cyber-gradient opacity-30"></div>
+
+  <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- Header de la sección -->
+    <header class="text-center mb-16">
+      <!-- Título con efecto cyber -->
+      <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold cyber-title mb-4">
+        {title}
+      </h2>
+
+      <!-- Línea decorativa bajo el título -->
+      <div class="flex items-center justify-center mb-4">
+        <div class="h-px w-16 cyber-gradient"></div>
+        <div class="mx-4 w-2 h-2 bg-cyan-400 rounded-full neon-glow"></div>
+        <div class="h-px w-16 cyber-gradient"></div>
+      </div>
+
+      <!-- Subtítulo si existe -->
+      {subtitle && (
+        <div class="glass-panel inline-block px-6 py-3 rounded-full">
+          <p class="text-lg text-gray-600 dark:text-gray-300 font-mono tracking-wide uppercase">
+            {subtitle}
+          </p>
+        </div>
+      )}
+    </header>
+
+    <!-- Contenido de la sección -->
+    <div class="relative">
+      <slot />
+    </div>
+  </div>
+
+  <!-- Elementos decorativos -->
+  <div class="absolute top-10 left-10 w-6 h-6 border border-blue-400 dark:border-cyan-400 rotate-45 opacity-10 dark:opacity-20 neon-flicker"></div>
+  <div class="absolute bottom-10 right-10 w-4 h-4 border border-purple-400 dark:border-purple-400 rotate-12 opacity-10 dark:opacity-20 neon-flicker" style="animation-delay: 1s;"></div>
+</section>
+
+

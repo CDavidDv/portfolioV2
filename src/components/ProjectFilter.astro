@@ -1,0 +1,75 @@
+---
+import type { ProjectCategory } from "../data/profile";
+
+interface Props {
+  categories: { id: ProjectCategory; label: string; count: number }[];
+  activeCategory?: ProjectCategory;
+}
+
+const { categories, activeCategory = "all" } = Astro.props;
+---
+
+<div class="flex flex-wrap justify-center gap-2 mb-10">
+  {categories.map((category) => (
+    <button
+      class:list={[
+        "filter-btn px-4 py-2 rounded-full font-medium text-sm transition-all duration-300",
+        activeCategory === category.id
+          ? "cyber-gradient text-white dark:text-deep-space neon-glow"
+          : "glass-panel text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-white hover:border-cyan-400/50",
+      ]}
+      data-category={category.id}
+    >
+      <span>{category.label}</span>
+      <span class="ml-1 opacity-70">({category.count})</span>
+    </button>
+  ))}
+</div>
+
+<script>
+  function initProjectFilters() {
+    const filterButtons = document.querySelectorAll(".filter-btn");
+    const projectCards = document.querySelectorAll("[data-project-category]");
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const category = (btn as HTMLElement).dataset.category;
+
+        // Actualizar botones activos
+        filterButtons.forEach((b) => {
+          b.classList.remove("cyber-gradient", "text-white", "dark:text-deep-space", "neon-glow");
+          b.classList.add("glass-panel", "text-gray-600", "dark:text-gray-400");
+        });
+
+        btn.classList.remove("glass-panel", "text-gray-600", "dark:text-gray-400");
+        btn.classList.add("cyber-gradient", "text-white", "dark:text-deep-space", "neon-glow");
+
+        // Filtrar proyectos con animación
+        projectCards.forEach((card) => {
+          const cardCategory = (card as HTMLElement).dataset.projectCategory;
+          const cardElement = card as HTMLElement;
+
+          if (category === "all" || cardCategory === category) {
+            cardElement.style.opacity = "0";
+            cardElement.style.transform = "scale(0.95)";
+            cardElement.style.display = "";
+
+            setTimeout(() => {
+              cardElement.style.opacity = "1";
+              cardElement.style.transform = "scale(1)";
+            }, 50);
+          } else {
+            cardElement.style.opacity = "0";
+            cardElement.style.transform = "scale(0.95)";
+
+            setTimeout(() => {
+              cardElement.style.display = "none";
+            }, 300);
+          }
+        });
+      });
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", initProjectFilters);
+</script>
